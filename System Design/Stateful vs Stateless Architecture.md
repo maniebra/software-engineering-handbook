@@ -67,6 +67,20 @@ flowchart LR
 
 This does not mean the whole system has no state. It means the application servers are not the source of truth for state.
 
+## Worked Example: Reconnecting to a Remote Browser
+
+A browser-based test can keep state in the running page, the browser profile, and the application's session store. All three can outlive the test runner's connection.
+
+In this example, a [virtual browser with a saved profile](https://cloudbrowser.tv/virtual-browser) opened a test page with a persistent session cookie, a saved display preference, and an unsaved draft in a text field. The page used a synthetic session check so the test could change the session's validity independently.
+
+| Action | Observed result |
+| --- | --- |
+| Disconnect and reconnect to the same running browser | The same page still showed the unsaved draft. |
+| Pause, resume, and open a new page | The new page sent the saved cookie and read the saved preference. Its draft field started empty. |
+| Invalidate the application session and reload | The browser sent the same cookie. The page showed the guest view. |
+
+When debugging a resumed test, check whether its connection, profile, or application session changed. If the workflow must recover a draft after restarting, save it somewhere the new page can read it.
+
 ## Trade-offs
 
 | Design | Benefit | Cost |
